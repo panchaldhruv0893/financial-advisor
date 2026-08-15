@@ -1,0 +1,9 @@
+phidata
+python-dotenv
+fastapi
+uvicorn
+duckduckgo-search
+yfinance
+packaging
+groq
+openai
