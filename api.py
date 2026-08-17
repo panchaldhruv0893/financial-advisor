@@ -1,6 +1,7 @@
 """FastAPI application for Vercel deployment"""
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel
 import os
 from dotenv import load_dotenv
@@ -36,17 +37,23 @@ finance_advisor = Agent(
 class QueryRequest(BaseModel):
     query: str
 
-class HealthResponse(BaseModel):
-    status: str
-    message: str
-
-@app.get("/", response_model=HealthResponse)
-async def health_check():
-    """Health check endpoint"""
-    return {
-        "status": "ok",
-        "message": "Financial Advisor AI is running"
-    }
+@app.get("/", response_class=HTMLResponse)
+async def serve_ui():
+    """Serve the UI"""
+    try:
+        with open("index.html", "r") as f:
+            return f.read()
+    except FileNotFoundError:
+        return """
+        <html>
+            <head><title>Financial Advisor AI</title></head>
+            <body style="font-family: sans-serif; padding: 40px; text-align: center;">
+                <h1>💰 Financial Advisor AI</h1>
+                <p>Welcome! The UI is being deployed. Please refresh in a moment.</p>
+                <p><strong>API Health:</strong> ✅ Running</p>
+            </body>
+        </html>
+        """
 
 @app.post("/api/analyze")
 async def analyze(request: QueryRequest):
