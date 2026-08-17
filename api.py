@@ -1,6 +1,8 @@
 """FastAPI application for Vercel deployment"""
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 import os
 from dotenv import load_dotenv
@@ -40,7 +42,12 @@ class HealthResponse(BaseModel):
     status: str
     message: str
 
-@app.get("/", response_model=HealthResponse)
+@app.get("/", response_class=FileResponse)
+async def serve_ui():
+    """Serve the UI"""
+    return "index.html"
+
+@app.get("/api/health", response_model=HealthResponse)
 async def health_check():
     """Health check endpoint"""
     return {
